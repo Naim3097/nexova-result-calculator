@@ -2,11 +2,15 @@
 
 Landing page and calculator for Nexova Autopilot, by Lean X Digital. A merchant picks what they sell, enters their price and cost, and sees what they keep from each order. Malay by default, English with the switch or `?lang=en`.
 
-Plain HTML, CSS and JavaScript. There is nothing to install or build.
+Plain HTML, CSS and JavaScript with nothing to install. A small script saves the default text into each page for search engines.
 
 ## Run it
 
-Open `index.html` in a browser.
+```
+python tools/build.py serve
+```
+
+Then open http://127.0.0.1:8743.
 
 ## Pages
 
@@ -17,7 +21,21 @@ Open `index.html` in a browser.
 | `/rm3000` | RM3,000 |
 | `/rm6000` | RM6,000 |
 
-All four share the same scripts, so one change to a price updates every page. On the home page the merchant switches between packages in the calculator. A package page shows one package, with the target orders and sales for every product, who it suits, and the other packages. Its size comes from `data-package` on the `<html>` tag. The three files differ only in that number, the title, the descriptions, the opening text and which menu item is marked as the current page.
+All four share the same scripts, so one change to a price updates every page. On the home page the merchant switches between packages in the calculator. A package page shows one package, with the product sales for every product, who it suits, and the other packages. Its size comes from `data-package` on the `<html>` tag. The conditions behind the promise are the second question in the FAQ, linked from the top of every page.
+
+## How the pages sell
+
+Each page opens with the result: what the merchant pays and the product sales Nexova promises, for the product and price they picked. If sales fall short, Nexova adds its own ad budget until the promised amount is reached. The headline, package cards and product list round sales down to the nearest RM100. The calculator shows exact figures, with the full working one click away.
+
+## After any change
+
+```
+python tools/build.py
+```
+
+This saves the default text (Malay, tudung example) into each page, and rebuilds the titles, descriptions, link preview images and `sitemap.xml`. Visitors always see live figures from the scripts. Without this step, search engines and link previews keep the old ones.
+
+When the site gets its own domain, change `SITE` in `tools/build.py` and the address in `robots.txt`, then build.
 
 ## Change it
 
@@ -29,7 +47,13 @@ All four share the same scripts, so one change to a price updates every page. On
 | Page behaviour | `js/app.js` |
 | Look | `css/style.css` |
 
-Link straight to a business with its id from `js/prices.js`, for example `/#skincare` or `/?lang=en#skincare`.
+## Links for ads
+
+Open a page on the right product with its id from `js/prices.js`:
+
+`/rm6000?produk=skincare&utm_source=fb&utm_campaign=skincare-dec&utm_content=video1`
+
+The product sets the headline, calculator and WhatsApp message. The `utm` values are added to the end of the WhatsApp message as `Ref: fb / skincare-dec / video1`, so each chat shows which ad it came from. Add `lang=en` for English.
 
 ## Deploy on Vercel
 

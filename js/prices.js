@@ -41,7 +41,7 @@ const OFFERS = {
   'makanan':{price:99,per:36,cost:50,bm:'Makanan pek',en:'Packaged food',
     tip:{bm:'Cuba set stok dapur. Tengok dulu pembeli baru okay tak dengan kuantiti tu, jangan kira repeat order lagi.',en:'Try a pantry multipack. Check that new buyers accept the quantity before you count on repeat orders.'}},
   'kek':{price:129,per:49,cost:65,bm:'Kek',en:'Cakes',
-    tip:{bm:'Target ikut tarikh kosong dan kawasan hantar je. Tolak order yang batal atau gagal hantar.',en:'Only target dates you have free and areas you deliver to. Take off cancelled and failed deliveries.'}},
+    tip:{bm:'Pasang ads ikut tarikh kosong dan kawasan hantar je. Tolak order yang batal atau gagal hantar.',en:'Only advertise for dates you have free and areas you deliver to. Take off cancelled and failed deliveries.'}},
   'bunga':{price:159,per:59,cost:80,up:'jambangan-premium',bm:'Bunga',en:'Flowers',
     tip:{bm:'Fokus satu jambangan signature dan semak poskod. Kira minggu konvo dan musim perayaan asing daripada minggu biasa.',en:'Lead with one signature bouquet and a postcode check. Count graduation and holiday weeks apart from normal ones.'}},
   'jambangan-premium':{price:249,per:75,cost:125,bm:'Jambangan premium',en:'Premium bouquets',

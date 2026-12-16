@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://nexova-result-calculator.vercel.app/sitemap.xml
