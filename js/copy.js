@@ -55,9 +55,9 @@ const COPY = {
     faqH:'Soalan sebelum anda mula', cta2:'Tanya di WhatsApp',
     faq:(n,p,t)=>[
       ['Macam mana sasaran order dikira?',`Untuk ${n}, Autopilot berharga ${p} satu order, ads termasuk. Bajet ${rm(BUDGET)} cukup untuk ${t} order. Ia anggaran, bukan jaminan.`,'Untung yang ditunjuk ialah sales, tolak kos anda, tolak Autopilot. Sewa, gaji dan cukai belum ditolak.'],
-      ['Kalau order tak sampai sasaran?','Anda bayar order yang masuk je. Kalau ads untuk kedai anda tak menjadi, kami berhenti awal, dan baki bajet tetap milik anda.'],
+      ['Kalau order tak sampai sasaran?','Anda bayar order yang masuk je. Kalau ads untuk kedai anda tak menjadi, kami boleh berhenti awal.'],
       ['Order macam mana yang dikira?','Order yang pembeli dah bayar dan datang daripada ads kami. Order yang batal atau direfund tak dikira. Sebab tu kami semak tracking kedai anda dulu sebelum mula.'],
-      ['Siapa bayar kos ads?','Kami. Kos ads dah termasuk dalam harga satu order. Kalau ads jadi mahal, itu risiko kami.'],
+      ['Siapa bayar kos ads?','Kami. Kos ads dah termasuk dalam harga satu order. Kalau ads jadi mahal, itu risiko kami. Kalau ads jadi murah, lebihan tu untung kami.'],
       ['Harga satu order kekal ke?','Kami semak harga setiap tiga bulan sebab kos ads berubah. Campaign yang dah mula kekal pada harga asal.'],
       ['Siapa di belakang Nexova?','Lean X Digital, nama berdaftar Leanx Digital Sdn. Bhd., ditubuhkan pada 2023 dan berpejabat di Bandar Sri Damansara, Kuala Lumpur. Pasukan yang sama buat creative, ads dan SEO untuk klien.'],
     ],
@@ -97,9 +97,9 @@ const COPY = {
     faqH:'Questions before you start', cta2:'Ask us on WhatsApp',
     faq:(n,p,t)=>[
       ['How is the order target worked out?',`For ${n}, Autopilot costs ${p} per order, ads included. A budget of ${rm(BUDGET)} covers ${t} orders. It is an estimate, not a guarantee.`,'The profit shown is sales, minus your cost, minus Autopilot. Rent, salaries and tax are not deducted.'],
-      ['What if fewer orders arrive?','You only pay for the orders that do. If ads are not working for your store we stop early, and the rest of your budget stays yours.'],
+      ['What if fewer orders arrive?','You only pay for the orders that do. If ads are not working for your store, we may stop early.'],
       ['Which orders count?','Orders the buyer has paid for that came from our ads. Cancelled and refunded orders do not count. That is why we check your store’s tracking before we start.'],
-      ['Who pays for the ads?','We do. Ad cost is already in the price per order. If ads get expensive, that is our risk.'],
+      ['Who pays for the ads?','We do. Ad cost is already in the price per order. If ads get expensive, that is our risk. If they cost less, the difference is our profit.'],
       ['Does the price per order stay the same?','We review prices every three months because ad costs move. A campaign that has started keeps its original price.'],
       ['Who is behind Nexova?','Lean X Digital, registered as Leanx Digital Sdn. Bhd., founded in 2023 with its office in Bandar Sri Damansara, Kuala Lumpur. The same team does creative work, ads and SEO for clients.'],
     ],
