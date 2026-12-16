@@ -1,0 +1,133 @@
+/* ---------- Page ---------- */
+const $=id=>document.getElementById(id);
+const set=(id,t)=>{$(id).textContent=t};
+const num=el=>{const s=el.value.replace(/rm|,|\s/gi,'');return /^\d*\.?\d+$|^\d+\.$/.test(s)?cents(parseFloat(s)):NaN};
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'bm', id='tudung', pick='target';
+
+function choose(next){
+  id=next; pick='target';
+  $('price').value=OFFERS[id].price; $('cost').value=OFFERS[id].cost;
+  render();
+}
+function chips(box,list,onPick){
+  box.replaceChildren(...list.map(({label,on,value})=>{
+    const b=document.createElement('button');
+    b.type='button'; b.id=box.id+'-'+value; b.textContent=label; b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{const key=b.id; onPick(value); $(key)?.focus()};
+    return b;
+  }));
+}
+function fix(text,label,act){
+  $('fix').hidden=!text; if(!text) return;
+  set('fix-text',text); $('fix-btn').hidden=!label;
+  if(label){set('fix-btn',label); $('fix-btn').onclick=act}
+}
+function fill(price,cost){$('price').value=price; $('cost').value=cost; pick='target'; render(); $('price').focus()}
+
+const at=v=>(v/MARKET.max*100).toFixed(2)+'%';
+const cards=EVIDENCE.map(e=>{
+  const el=document.createElement('article'); el.className='tile'+(e.wide?' half':'');
+  el.innerHTML=`<p class="tag"><span></span><em></em></p><p class="fig"></p><p class="text"></p><p class="limit"></p><p class="src"><a href="${e.url}" target="_blank" rel="noopener nofollow">${e.src}</a></p>`;
+  document.querySelector('.tiles').append(el); return el;
+});
+Object.assign(document.querySelector('.axis .mid').style,{left:at(MARKET.low),width:at(MARKET.high-MARKET.low)});
+document.querySelector('.axis .med').style.left=at(MARKET.median);
+document.querySelector('.ticks').append(...[0,MARKET.low,MARKET.median,MARKET.high,100].map(v=>{
+  const s=document.createElement('span'); s.textContent='RM'+v; s.style.left=at(v); s.classList.toggle('on',v===MARKET.median); return s;
+}));
+
+function evidence(t,o,name){
+  set('ev-h',t.evH); set('ev-s',t.evS); set('bm-tag',t.bmTag); set('bm-p',t.bmP); set('bm-l',t.bmL);
+  const p=o.per, z=p<MARKET.low?'below':p<MARKET.median?'under':p<=MARKET.high?'over':'above';
+  $('bm-h').innerHTML=t.bmH(`<span class="nw">${name.toLowerCase()}</span>`,rm(p),rm(o.price),z);
+  set('mark',`Autopilot ${rm(p)}`); $('mark').style.setProperty('--x',at(p));
+  document.querySelector('.axis .you').style.left=at(p);
+  $('scale').setAttribute('aria-label',$('bm-h').textContent+' '+t.bmP);
+  EVIDENCE.forEach((e,i)=>{
+    const c=cards[i], w=e[lang], mine=e.for.includes(id), put=(s,v)=>{c.querySelector(s).textContent=v};
+    c.classList.toggle('mine',mine);
+    put('.tag span',w.tag); put('.tag em',mine?t.mine(name):''); put('.fig',e.fig.replace(' to ',` ${t.to} `)); put('.text',w.text); put('.limit',w.limit);
+  });
+  const own=EVIDENCE.find(e=>e.for.includes(id));
+  set('ref',own?own[lang].ref:t.refNone(name)); set('ref-a',t.refA);
+}
+
+function render(){
+  const t=COPY[lang], o=OFFERS[id], name=o[lang], price=num($('price')), cost=num($('cost')), r=quote(o,price,cost);
+  document.documentElement.lang=lang==='bm'?'ms':'en';
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  set('contact',t.contact); set('h1',t.h1); set('sub',t.sub); set('q-sell',t.sell);
+  set('l-price',t.price); set('s-price',t.priceS); set('l-cost',t.cost); set('s-cost',t.costS);
+  set('tip-t',t.tip(name)); set('tip',o.tip[lang]);
+  set('note',t.note); $('note').hidden=price!==o.price||cost!==o.cost;
+
+  const g=GROUPS.findIndex(x=>x.items.includes(id));
+  chips($('groups'),GROUPS.map((x,i)=>({label:x[lang],on:i===g,value:i})),i=>{if(i!==g)choose(GROUPS[i].items[0])});
+  chips($('products'),GROUPS[g].items.map(k=>({label:OFFERS[k][lang],on:k===id,value:k})),choose);
+
+  // verdict and advice
+  const up=o.up&&OFFERS[o.up];
+  $('offer').innerHTML=t.offer(name.toLowerCase(),rm(o.per)); $('offer').hidden=r.state==='unknown';
+  if(r.state==='empty'){set('verdict',t.empty); set('why',t.emptyWhy); fix()}
+  if(r.state==='unknown'){
+    set('verdict',t.unknown); set('why',t.unknownWhy(rm(o.price)));
+    if(up&&price<=up.price*PRICE_LIMIT) fix(t.unknownFix(up[lang]),t.unknownBtn(up[lang]),()=>{id=o.up; fill($('price').value,$('cost').value)});
+    else fix(t.resetFix(),t.resetBtn(rm(o.price)),()=>fill(o.price,o.cost));
+  }
+  if(r.state==='under'){set('verdict',t.under); set('why',t.underWhy); fix()}
+  if(r.state==='bad'){
+    set('verdict',t.bad); set('why',t.badWhy(rm(r.margin),rm(o.per)));
+    const k=r.bundle;
+    if(k) fix(t.bundle(k,rm(cents(k*price)),rm(cents(k*cost))),t.bundleBtn(k),()=>fill(cents(k*price),cents(k*cost)));
+    else fix(t.badFix(rm(cents(cost+o.per))));
+  }
+  if(r.state==='tight'){
+    set('verdict',t.tight); set('why',t.tightWhy(rm(r.keep)));
+    const c=Math.floor(price*(1-THIN)-o.per); fix(c>0?t.tightFix(rm(c)):'');
+  }
+  if(r.state==='good'){set('verdict',t.good); set('why',t.goodWhy(rm(r.keep))); fix()}
+
+  // one order split three ways, then the receipt
+  const show=r.state!=='empty'&&r.state!=='unknown';
+  $('numbers').hidden=!show;
+  if(show){
+    const n=r[pick], net=r.net(n), full=Math.max(price,cost+o.per);
+    $('p-cost').style.width=cost/full*100+'%'; $('p-fee').style.width=o.per/full*100+'%'; $('p-you').style.width=Math.max(0,r.keep)/full*100+'%';
+    $('cap').innerHTML=(r.keep>0?t.cap:t.capShort)(rm(price),rm(cost),rm(o.per),rm(Math.abs(r.keep)));
+    $('split').setAttribute('aria-label',$('cap').textContent);
+    $('range').setAttribute('aria-label',t.range);
+    $('range').replaceChildren(...['half','target'].map(k=>{
+      const b=document.createElement('button'); b.type='button'; b.id='case-'+k; b.setAttribute('aria-pressed',k===pick);
+      b.innerHTML=`<span>${t[k]}</span><b>${r[k]}</b><i>order${lang==='en'?'s':''}</i>`;
+      b.onclick=()=>{pick=k; render(); $('case-'+k).focus()};
+      return b;
+    }));
+    set('r-sales',t.sales); set('r-sales-how',`${n} × ${rm(price)}`); set('r-sales-v',rm(cents(n*price)));
+    set('r-cost',t.cost); set('r-cost-how',`${n} × ${rm(cost)}`); set('r-cost-v',rm(-cents(n*cost)));
+    set('r-fee-how',`${n} × ${rm(o.per)}`); set('r-fee-v',rm(-cents(n*o.per)));
+    set('r-net',net<0?t.loss:t.net); set('r-net-v',rm(Math.abs(net))); $('total').classList.toggle('loss',net<0);
+  }
+
+  const sure=r.state==='good'||r.state==='tight';
+  set('cta',sure?t.ctaGood:t.ctaAsk); set('cta2',t.cta2); set('est',t.est); set('est-a',t.estA);
+  $('cta').href=$('cta2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t.wa(name,price>0?rm(price):rm(o.price),rm(o.per),sure?r.target:0))}`;
+
+  evidence(t,o,name);
+  set('tm-h',t.tmH); set('tm-s',t.tmS);
+  $('team').innerHTML=t.team.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+  set('faq-h',t.faqH);
+  const qa=t.faq(name.toLowerCase(),rm(o.per),r.target), box=$('faq');
+  if(!box.children.length) box.innerHTML=qa.map((_,i)=>`<details${i===1?' open':''}><summary></summary></details>`).join('');
+  qa.forEach(([q,...p],i)=>{
+    const d=box.children[i]; d.firstChild.textContent=q;
+    while(d.children.length>1) d.lastChild.remove();
+    d.append(...p.map(x=>{const el=document.createElement('p'); el.textContent=x; return el}));
+  });
+}
+
+$('price').oninput=$('cost').oninput=render;
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang; render()});
+// Link straight to a business with its id from prices.js, e.g. /#skincare or /?lang=en#skincare
+const linked=()=>{const h=location.hash.slice(1); return Object.hasOwn(OFFERS,h)?h:null};
+addEventListener('hashchange',()=>{const h=linked(); if(h) choose(h)});
+choose(linked()||id);

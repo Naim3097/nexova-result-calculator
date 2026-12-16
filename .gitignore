@@ -1,0 +1,11 @@
+# Internal pricing and cost files. This repository is public.
+*.xlsx
+*.xls
+*.csv
+internal/
+
+.env*
+.vercel/
+.claude/
+.DS_Store
+Thumbs.db
