@@ -21,7 +21,7 @@ a{color:inherit}
 h1,h2,h3{color:var(--ink);font-weight:500;text-wrap:balance}
 h2{font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-.025em}
 .lead{max-width:56ch;margin:14px auto 0;font-size:17px;text-wrap:pretty}
-.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:12px 22px;font-weight:500;line-height:1.3;text-decoration:none;border:1px solid transparent}
+.pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:12px 22px;font-weight:500;line-height:1.3;text-decoration:none;border:1px solid transparent}
 .pill.black{background:var(--ink);color:#fff}
 .pill.black:hover{background:#2A2A2A}
 .pill.white{background:#fff;color:var(--ink);border-color:#E9EAEF;box-shadow:var(--cast)}
@@ -66,11 +66,12 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;letter-spacing:-.035em}
 .nw{white-space:nowrap}
 .verdict{font-size:28px;line-height:1.15;letter-spacing:-.025em}
 .why{margin-top:4px}
-.range{display:flex;margin-top:16px;border-bottom:1px solid var(--line)}
+.range{display:flex;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .range button{flex:1;text-align:left;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:4px 0 8px;color:var(--soft)}
 .range span{display:block;font-size:14px;font-weight:500}
 .range b{font-size:42px;font-weight:500;line-height:1.1;letter-spacing:-.04em}
 .range i{font-style:normal;font-size:14px;margin-left:5px}
+.range em{display:block;font-style:normal;font-size:15px;font-weight:500;margin-top:2px}
 .range button:hover{color:var(--ink)}
 .range button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .split{display:flex;gap:3px;height:44px;margin-top:18px}
@@ -126,6 +127,23 @@ section.band{padding:clamp(64px,8vw,104px) 0}
 .team div{border-top:1px solid var(--line);padding-top:18px}
 .team h3{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin-bottom:8px}
 
+.team.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fit .head{margin-bottom:32px}
+
+/* package pages */
+.targets{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.targets th,.targets td{padding:11px 12px;border-top:1px solid var(--line);text-align:right;font-weight:400;color:var(--ink)}
+.targets thead th{border-top:0;font-size:14px;color:var(--soft);vertical-align:bottom}
+.targets th:first-child{text-align:left}
+.targets td:nth-child(n+4){font-weight:500}
+.targets a{font-weight:500;text-decoration-color:#C3C8D2;text-underline-offset:4px}
+.targets a:hover{text-decoration-color:currentColor}
+.targets small{display:none;color:var(--soft);font-size:13px}
+.targets .on{background:#EEF2FE}
+.targets tbody tr:last-child>*{border-bottom:1px solid var(--line)}
+.foot{text-align:center;font-size:14px;color:var(--soft);margin-top:16px}
+#packs .tag span{font-size:17px;font-weight:500;color:var(--ink)}
+
 .alt{background:var(--alt)}
 .ask2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
 .ask2 .pill{margin-top:24px}
@@ -147,6 +165,7 @@ footer a{text-underline-offset:3px}
   .ask{padding:18px 12px 24px}
   .tile,.tile.half{grid-column:span 3}
   .team{grid-template-columns:1fr 1fr}
+  .team.three{grid-template-columns:1fr;gap:18px}
   .ask2{grid-template-columns:1fr;gap:28px}
 }
 @media (max-width:620px){
@@ -160,6 +179,9 @@ footer a{text-underline-offset:3px}
   .result{padding:20px 16px;border-radius:20px}
   .tile,.tile.half,.tile.full{grid-column:1/-1;padding:20px}
   .team{grid-template-columns:1fr;gap:18px}
+  .targets th,.targets td{padding:10px 4px}
+  .targets th:nth-child(2),.targets th:nth-child(3),.targets td:nth-child(2),.targets td:nth-child(3){display:none}
+  .targets small{display:block}
   .ticks{font-size:13px}
   .ticks span:nth-child(2){transform:translateX(-58%)}
   .ticks span:nth-child(3){transform:translateX(-40%)}

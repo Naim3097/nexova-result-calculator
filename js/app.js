@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const set=(id,t)=>{$(id).textContent=t};
 const num=el=>{const s=el.value.replace(/rm|,|\s/gi,'');return /^\d*\.?\d+$|^\d+\.$/.test(s)?cents(parseFloat(s)):NaN};
+const PACK=PACKAGES.includes(BUDGET);   // true on a package page, false on the home page
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'bm', id='tudung', pick='target';
 
 function choose(next){
@@ -28,7 +29,7 @@ const at=v=>(v/MARKET.max*100).toFixed(2)+'%';
 const cards=EVIDENCE.map(e=>{
   const el=document.createElement('article'); el.className='tile'+(e.wide?' half':'');
   el.innerHTML=`<p class="tag"><span></span><em></em></p><p class="fig"></p><p class="text"></p><p class="limit"></p><p class="src"><a href="${e.url}" target="_blank" rel="noopener nofollow">${e.src}</a></p>`;
-  document.querySelector('.tiles').append(el); return el;
+  document.querySelector('#bukti .tiles').append(el); return el;
 });
 Object.assign(document.querySelector('.axis .mid').style,{left:at(MARKET.low),width:at(MARKET.high-MARKET.low)});
 document.querySelector('.axis .med').style.left=at(MARKET.median);
@@ -52,11 +53,35 @@ function evidence(t,o,name){
   set('ref',own?own[lang].ref:t.refNone(name)); set('ref-a',t.refA);
 }
 
+// The sections only a package page has: its targets, who it suits, and the other packages
+function packagePage(t,o,name,price,cost,r){
+  const all=Object.entries(OFFERS).map(([k,x])=>{const n=Math.floor(BUDGET/x.per); return {k,x,n,sales:n*x.price}});
+  const least=f=>Math.min(...all.map(f)), most=f=>Math.max(...all.map(f)), b=rm(BUDGET);
+  set('h1',t.h1(b,least(a=>a.n),most(a=>a.n))); set('sub',t.sub[BUDGET]);
+  set('tg-h',t.tgH(b)); set('tg-s',t.tgS(rm(least(a=>a.sales)),rm(most(a=>a.sales)))); set('tg-n',t.tgN);
+  $('tg-head').innerHTML=t.cols.map(c=>`<th scope="col">${c}</th>`).join('');
+  $('tg-body').innerHTML=GROUPS.flatMap(g=>g.items).map(k=>{
+    const {x,n,sales}=all.find(a=>a.k===k);
+    return `<tr${k===id?' class="on"':''}><th scope="row"><a href="#kira" data-id="${k}">${x[lang]}</a><small>${t.small(rm(x.price),rm(x.per))}</small></th><td>${rm(x.price)}</td><td>${rm(x.per)}</td><td>${n}</td><td>${rm(sales)}</td></tr>`;
+  }).join('');
+
+  // without usable inputs, fall back to this product's example numbers
+  const ok=r.state!=='empty'&&r.state!=='unknown', p=ok?price:o.price, c=ok?cost:o.cost;
+  set('fit-h',t.fitH[BUDGET]);
+  $('fit').innerHTML=t.fit[BUDGET](name,r.target,t.money(name,r.target,rm(cents(r.target*c)))).map(([h,d])=>`<div><h3>${h}</h3><p>${d}</p></div>`).join('');
+
+  set('cp-h',t.cpH); set('cp-s',t.cpS(name,rm(p)));
+  $('packs').innerHTML=PACKAGES.map(v=>{
+    const q=quote(o,p,c,v), net=q.net(q.target), here=v===BUDGET;
+    return `<article class="tile${here?' mine':''}"><p class="tag"><span>${rm(v)}</span><em>${here?t.here:''}</em></p><p class="fig">${q.target} ${t.orders}</p><p>${t.sales(rm(cents(q.target*p)))}</p><p>${(net<0?t.loss:t.net)(rm(Math.abs(net)))}</p>${here?'':`<p class="src"><a href="rm${v}.html${lang==='en'?'?lang=en':''}#${id}">${t.go(rm(v))}</a></p>`}</article>`;
+  }).join('');
+}
+
 function render(){
   const t=COPY[lang], o=OFFERS[id], name=o[lang], price=num($('price')), cost=num($('cost')), r=quote(o,price,cost);
   document.documentElement.lang=lang==='bm'?'ms':'en';
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  set('contact',t.contact); set('h1',t.h1); set('sub',t.sub); set('q-sell',t.sell);
+  set('contact',t.contact); set('q-sell',t.sell); if(!PACK){set('h1',t.h1); set('sub',t.sub)}
   set('l-price',t.price); set('s-price',t.priceS); set('l-cost',t.cost); set('s-cost',t.costS);
   set('tip-t',t.tip(name)); set('tip',o.tip[lang]);
   set('note',t.note); $('note').hidden=price!==o.price||cost!==o.cost;
@@ -89,16 +114,16 @@ function render(){
 
   // one order split three ways, then the receipt
   const show=r.state!=='empty'&&r.state!=='unknown';
-  $('numbers').hidden=!show;
+  $('numbers').hidden=$('range').hidden=!show;
   if(show){
     const n=r[pick], net=r.net(n), full=Math.max(price,cost+o.per);
     $('p-cost').style.width=cost/full*100+'%'; $('p-fee').style.width=o.per/full*100+'%'; $('p-you').style.width=Math.max(0,r.keep)/full*100+'%';
     $('cap').innerHTML=(r.keep>0?t.cap:t.capShort)(rm(price),rm(cost),rm(o.per),rm(Math.abs(r.keep)));
     $('split').setAttribute('aria-label',$('cap').textContent);
     $('range').setAttribute('aria-label',t.range);
-    $('range').replaceChildren(...['half','target'].map(k=>{
+    $('range').replaceChildren(...['target','half'].map(k=>{
       const b=document.createElement('button'); b.type='button'; b.id='case-'+k; b.setAttribute('aria-pressed',k===pick);
-      b.innerHTML=`<span>${t[k]}</span><b>${r[k]}</b><i>order${lang==='en'?'s':''}</i>`;
+      b.innerHTML=`<span>${t[k]}</span><b>${r[k]}</b><i>order${lang==='en'?'s':''}</i><em>${rm(cents(r[k]*price))} sales</em>`;
       b.onclick=()=>{pick=k; render(); $('case-'+k).focus()};
       return b;
     }));
@@ -109,14 +134,16 @@ function render(){
   }
 
   const sure=r.state==='good'||r.state==='tight';
-  set('cta',sure?t.ctaGood:t.ctaAsk); set('cta2',t.cta2); set('est',t.est); set('est-a',t.estA);
-  $('cta').href=$('cta2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t.wa(name,price>0?rm(price):rm(o.price),rm(o.per),sure?r.target:0))}`;
+  set('cta',!sure?t.ctaAsk:PACK?t.pack.cta(rm(BUDGET)):t.ctaGood); set('cta2',t.cta2); set('est',t.est); set('est-a',t.estA);
+  $('cta').href=$('cta2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent((PACK?(...a)=>t.pack.wa(rm(BUDGET),...a):t.wa)(name,price>0?rm(price):rm(o.price),rm(o.per),sure?r.target:0))}`;
 
   evidence(t,o,name);
+  if(PACK) packagePage(t.pack,o,name.toLowerCase(),price,cost,r);
   set('tm-h',t.tmH); set('tm-s',t.tmS);
   $('team').innerHTML=t.team.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
   set('faq-h',t.faqH);
   const qa=t.faq(name.toLowerCase(),rm(o.per),r.target), box=$('faq');
+  if(PACK) qa.splice(5,0,t.pack.faq);
   if(!box.children.length) box.innerHTML=qa.map((_,i)=>`<details${i===1?' open':''}><summary></summary></details>`).join('');
   qa.forEach(([q,...p],i)=>{
     const d=box.children[i]; d.firstChild.textContent=q;
@@ -125,9 +152,17 @@ function render(){
   });
 }
 
+// Keep a merchant's own numbers when they move between package pages. They stay in this browser tab.
+const keep=()=>{try{sessionStorage.setItem('calc',JSON.stringify([id,$('price').value,$('cost').value]))}catch{}};
+const kept=()=>{try{const k=JSON.parse(sessionStorage.getItem('calc')); return k&&Object.hasOwn(OFFERS,k[0])?k:null}catch{return null}};
+addEventListener('pagehide',keep);
+
 $('price').oninput=$('cost').oninput=render;
+$('tg-body')?.addEventListener('click',e=>{const k=e.target.closest('[data-id]')?.dataset.id; if(k) choose(k)});
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang; render()});
 // Link straight to a business with its id from prices.js, e.g. /#skincare or /?lang=en#skincare
 const linked=()=>{const h=location.hash.slice(1); return Object.hasOwn(OFFERS,h)?h:null};
 addEventListener('hashchange',()=>{const h=linked(); if(h) choose(h)});
-choose(linked()||id);
+const mine=kept();
+choose(linked()||mine?.[0]||id);
+if(mine&&mine[0]===id){$('price').value=mine[1]; $('cost').value=mine[2]; render()}

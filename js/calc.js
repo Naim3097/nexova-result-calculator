@@ -7,8 +7,8 @@ function rm(n){
 }
 
 /* The merchant pays offer.per for each paid order that arrives, so profit per order decides everything. */
-function quote(offer,price,cost){
-  const target=Math.floor(BUDGET/offer.per), margin=cents(price-cost), keep=cents(margin-offer.per);
+function quote(offer,price,cost,budget=BUDGET){
+  const target=Math.floor(budget/offer.per), margin=cents(price-cost), keep=cents(margin-offer.per);
   const out={target,half:Math.floor(target/2),margin,keep,net:n=>cents(n*keep)};
   if(!(price>0)||!(cost>=0)) out.state='empty';
   else if(price>offer.price*PRICE_LIMIT) out.state='unknown';

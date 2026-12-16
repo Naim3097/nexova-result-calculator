@@ -8,6 +8,17 @@ Plain HTML, CSS and JavaScript. There is nothing to install or build.
 
 Open `index.html` in a browser.
 
+## Pages
+
+| Address | Package |
+|---|---|
+| `/` | RM900 calculator |
+| `/rm1500` | RM1,500 |
+| `/rm3000` | RM3,000 |
+| `/rm6000` | RM6,000 |
+
+All four share the same scripts, so one change to a price updates every page. A package page also shows the target orders and sales for every product, who it suits, and the other packages. Its size comes from `data-package` on the `<html>` tag. The three files differ only in that number, the title, the descriptions and the opening text.
+
 ## Change it
 
 | To change | Edit |

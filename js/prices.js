@@ -1,11 +1,14 @@
 /* Prices. This is the file to edit when the price list changes.
-   BUDGET   what a merchant starts with, RM. The order target is BUDGET / per, rounded down.
+   PACKAGES each package in RM. Each one has its own page: rm1500.html, rm3000.html, rm6000.html.
+   BUDGET   this page's package, from data-package on its <html> tag. The home page has none and uses 900.
+            The order target is BUDGET / per, rounded down.
    price    the order value each target is based on
    per      what the merchant pays for one paid order, ads included
    cost     an EXAMPLE of the merchant's own cost. They replace it with theirs.
    up       the higher tier to suggest when a merchant's price outgrows this one
    Everything here is public. Keep ad-cost and margin figures out of this repository. */
-const BUDGET = 900;
+const PACKAGES = [1500, 3000, 6000];
+const BUDGET = Number(document.documentElement.dataset.package) || 900;
 const WHATSAPP = '60107648227';
 const PRICE_LIMIT = 1.5;   // above 1.5x the reference price the target no longer applies
 const THIN = 0.1;          // below 10% of the selling price, call the merchant's profit thin
