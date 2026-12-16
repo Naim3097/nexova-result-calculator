@@ -12,12 +12,12 @@ Open `index.html` in a browser.
 
 | Address | Package |
 |---|---|
-| `/` | RM900 calculator |
+| `/` | Introduces the three packages |
 | `/rm1500` | RM1,500 |
 | `/rm3000` | RM3,000 |
 | `/rm6000` | RM6,000 |
 
-All four share the same scripts, so one change to a price updates every page. A package page also shows the target orders and sales for every product, who it suits, and the other packages. Its size comes from `data-package` on the `<html>` tag. The three files differ only in that number, the title, the descriptions and the opening text.
+All four share the same scripts, so one change to a price updates every page. On the home page the merchant switches between packages in the calculator. A package page shows one package, with the target orders and sales for every product, who it suits, and the other packages. Its size comes from `data-package` on the `<html>` tag. The three files differ only in that number, the title, the descriptions, the opening text and which menu item is marked as the current page.
 
 ## Change it
 

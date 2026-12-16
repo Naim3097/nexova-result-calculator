@@ -22,7 +22,7 @@ const EVIDENCE = [
 const COPY = {
   bm:{
     contact:'Hubungi kami', h1:'Bayar untuk order, bukan untuk ads.',
-    sub:'Nexova Autopilot bayar dan urus ads kedai anda. Setiap order yang masuk ada harga tetap. Kira dulu sama ada ia berbaloi untuk apa yang anda jual.',
+    sub:'Nexova Autopilot bayar dan urus ads kedai anda. Setiap order yang masuk ada harga tetap. Pilih produk dan pakej anda, dan tengok berapa order ia sasar.',
     sell:'Anda jual apa?', price:'Harga jual', priceS:'purata satu order', cost:'Kos anda', costS:'barang, packaging, pos',
     note:'Ni angka contoh je. Tukar ikut kedai anda.',
     offer:(n,p)=>`Autopilot untuk ${n}: <b>${p} satu order</b>, ads termasuk`,
@@ -42,8 +42,7 @@ const COPY = {
     empty:'Masukkan harga dan kos anda.', emptyWhy:'Lepas tu kami kira terus.',
     cap:(p,c,a,k)=>`Satu order ${p}: ${c} kos, ${a} Autopilot, <b>${k} untung anda</b>.`,
     capShort:(p,c,a,k)=>`Satu order ${p}: ${c} kos, ${a} Autopilot. <b>Kurang ${k}</b>.`,
-    ctaGood:'Mula Autopilot di WhatsApp', ctaAsk:'Tanya kami di WhatsApp', est:'Sasaran ialah anggaran. Anda bayar order yang masuk je.', estA:'Cara ia jalan',
-    wa:(n,p,a,t)=>`Hi Nexova, saya berminat dengan Autopilot. Saya jual ${n.toLowerCase()}, harga ${p} satu order.${t?` Kalkulator: ${a} satu order, sasaran ${t} order.`:''}`,
+    ctaAsk:'Tanya kami di WhatsApp', est:'Sasaran ialah anggaran. Anda bayar order yang masuk je.', estA:'Cara ia jalan',
     evH:'Angka ni datang dari mana?', evS:'Angka pasaran di bawah diterbitkan oleh pihak lain, bukan hasil klien kami. Kami semak setiap satu pada 16 Disember 2026. Anda pun boleh, sumbernya dipautkan.',
     bmTag:'Kos ads untuk satu pembelian, e-dagang Malaysia',
     bmH:(n,p,f,z)=>`Autopilot untuk ${n}: ${p} satu order, ads termasuk. ${z==='below'?'Bawah julat biasa pasaran.':z==='under'?'Bawah median pasaran RM38.':z==='over'?'Atas median RM38, tapi dalam julat biasa.':`Atas julat biasa, untuk order bernilai ${f}.`}`,
@@ -54,10 +53,11 @@ const COPY = {
     team:[['AI Account Manager','Cari peluang untuk kedai anda, ketuai tiga yang lain dan lapor terus kepada anda.'],['AI Digital Marketer','Bantu rancang, sediakan dan perbaiki Meta ads anda.'],['AI Creative','Buat gambar ads, visual dan video pendek daripada produk anda sendiri.'],['AI SEO Specialist','Cari apa yang pembeli taip di Google, lepas tu tulis artikel yang menjawabnya.']],
     pack:{
       h1:(b,lo,hi)=>`${b} sasar ${lo} hingga ${hi} order.`,
-      sub:{
-        1500:'Untuk kedai yang baru nak cuba ads. Nexova Autopilot bayar dan urus ads, dan anda bayar harga tetap untuk setiap order yang masuk.',
-        3000:'Untuk kedai yang dah ada order dan nak tambah lagi. Nexova Autopilot bayar dan urus ads, dan anda bayar harga tetap untuk setiap order yang masuk.',
-        6000:'Untuk kedai yang stok dan orangnya dah sedia. Nexova Autopilot bayar dan urus ads, dan anda bayar harga tetap untuk setiap order yang masuk.',
+      run:'Nexova Autopilot bayar dan urus ads, dan anda bayar harga tetap untuk setiap order yang masuk.',
+      who:{
+        1500:'Untuk kedai yang baru nak cuba ads.',
+        3000:'Untuk kedai yang dah ada order dan nak tambah lagi.',
+        6000:'Untuk kedai yang stok dan orangnya dah sedia.',
       },
       cta:b=>`Mula pakej ${b} di WhatsApp`,
       wa:(b,n,p,a,t)=>`Hi Nexova, saya berminat dengan pakej ${b}. Saya jual ${n.toLowerCase()}, harga ${p} satu order.${t?` Kalkulator: ${a} satu order, sasaran ${t} order.`:''}`,
@@ -72,7 +72,7 @@ const COPY = {
         3000:(n,t,money)=>[['Guna produk yang dah laku','Mula dengan apa yang orang dah beli daripada anda tanpa ads. Produk baru, cuba dengan RM1,500 dulu.'],money,['Kira refund sekali','Lebih banyak order, lebih banyak barang yang dipulangkan. Pastikan untung satu order masih cukup lepas tolak semua tu.']],
         6000:(n,t,money)=>[['Pastikan ada orang',`${t} order ${n} perlu disiapkan dan dihantar, dan lebih banyak mesej perlu dibalas. Susun orangnya sebelum ads mula.`],money,['Belum pernah buat ads?','Mula dengan RM1,500. Lebih baik tahu produk tu laku dulu sebelum sediakan modal sebanyak ni.']],
       },
-      cpH:'Banding tiga pakej', cpS:(n,p)=>`Untuk ${n} pada harga ${p}. Harga satu order sama untuk semua pakej.`,
+      all:'Semua pakej', sizes:'Pilih pakej', cpH:'Banding tiga pakej', cpS:(n,p)=>`Untuk ${n} pada harga ${p}. Harga satu order sama untuk semua pakej.`,
       here:'Anda di sini', go:b=>`Tengok pakej ${b}`, orders:'order', sales:s=>`Sasaran sales ${s}`, net:m=>`Tinggal untuk anda ${m}`, loss:m=>`Anda rugi ${m}`,
       faq:['Pakej besar dapat harga lebih murah ke?','Tidak. Harga satu order sama untuk ketiga-tiga pakej. Pakej besar sasar lebih banyak order, bukan order yang lebih murah.'],
     },
@@ -88,7 +88,7 @@ const COPY = {
   },
   en:{
     contact:'Contact us', h1:'Pay for orders, not for ads.',
-    sub:'Nexova Autopilot pays for and runs your store’s ads. Each order that comes in has a fixed price. Work out first whether it pays for what you sell.',
+    sub:'Nexova Autopilot pays for and runs your store’s ads. Each order that comes in has a fixed price. Pick your product and package to see how many orders it targets.',
     sell:'What do you sell?', price:'Selling price', priceS:'average per order', cost:'Your cost', costS:'goods, packaging, postage',
     note:'These are example numbers. Change them to match your store.',
     offer:(n,p)=>`Autopilot for ${n}: <b>${p} per order</b>, ads included`,
@@ -108,8 +108,7 @@ const COPY = {
     empty:'Enter your price and cost.', emptyWhy:'We will work it out from there.',
     cap:(p,c,a,k)=>`One ${p} order: ${c} cost, ${a} Autopilot, <b>${k} your profit</b>.`,
     capShort:(p,c,a,k)=>`One ${p} order: ${c} cost, ${a} Autopilot. <b>Short by ${k}</b>.`,
-    ctaGood:'Start Autopilot on WhatsApp', ctaAsk:'Ask us on WhatsApp', est:'The target is an estimate. You only pay for orders that arrive.', estA:'How it works',
-    wa:(n,p,a,t)=>`Hi Nexova, I'm interested in Autopilot. I sell ${n.toLowerCase()} at ${p} per order.${t?` Calculator: ${a} per order, target ${t} orders.`:''}`,
+    ctaAsk:'Ask us on WhatsApp', est:'The target is an estimate. You only pay for orders that arrive.', estA:'How it works',
     evH:'Where do these numbers come from?', evS:'The market figures below were published by others. None of them are our own client results. We checked each one on 16 December 2026, and you can too through the links.',
     bmTag:'Ad cost for one purchase, Malaysian e-commerce',
     bmH:(n,p,f,z)=>`Autopilot for ${n}: ${p} per order, ads included. ${z==='below'?'Below the usual market range.':z==='under'?'Below the market median of RM38.':z==='over'?'Above the RM38 median, within the usual range.':`Above the usual range, for orders worth ${f}.`}`,
@@ -120,10 +119,11 @@ const COPY = {
     team:[['AI Account Manager','Spots opportunities for your store, leads the other three and reports to you.'],['AI Digital Marketer','Helps you plan, set up and improve your Meta ads.'],['AI Creative','Makes ad images, visuals and short videos from your own products.'],['AI SEO Specialist','Finds what shoppers search for and writes the articles that answer it.']],
     pack:{
       h1:(b,lo,hi)=>`${b} targets ${lo} to ${hi} orders.`,
-      sub:{
-        1500:'For stores trying ads for the first time. Nexova Autopilot pays for and runs the ads, and you pay a fixed price for each order that comes in.',
-        3000:'For stores that already get orders and want more. Nexova Autopilot pays for and runs the ads, and you pay a fixed price for each order that comes in.',
-        6000:'For stores with the stock and people ready. Nexova Autopilot pays for and runs the ads, and you pay a fixed price for each order that comes in.',
+      run:'Nexova Autopilot pays for and runs the ads, and you pay a fixed price for each order that comes in.',
+      who:{
+        1500:'For stores trying ads for the first time.',
+        3000:'For stores that already get orders and want more.',
+        6000:'For stores with the stock and people ready.',
       },
       cta:b=>`Start the ${b} package on WhatsApp`,
       wa:(b,n,p,a,t)=>`Hi Nexova, I'm interested in the ${b} package. I sell ${n.toLowerCase()} at ${p} per order.${t?` Calculator: ${a} per order, target ${t} orders.`:''}`,
@@ -138,7 +138,7 @@ const COPY = {
         3000:(n,t,money)=>[['Use a product that already sells','Start with what people buy from you without ads. Try a new product with RM1,500 first.'],money,['Count refunds too','More orders bring more returns. Check that your profit per order still holds after them.']],
         6000:(n,t,money)=>[['Have people ready',`${t} orders of ${n} need preparing and sending, and there are more messages to answer. Arrange the people before the ads start.`],money,['Never run ads before?','Start with RM1,500. It is better to know the product sells before you set aside this much.']],
       },
-      cpH:'Compare the three packages', cpS:(n,p)=>`For ${n} at ${p}. The price per order is the same in every package.`,
+      all:'All packages', sizes:'Choose a package', cpH:'Compare the three packages', cpS:(n,p)=>`For ${n} at ${p}. The price per order is the same in every package.`,
       here:'You are here', go:b=>`See the ${b} package`, orders:'orders', sales:s=>`Target sales ${s}`, net:m=>`Left for you ${m}`, loss:m=>`You lose ${m}`,
       faq:['Is a bigger package cheaper per order?','No. The price per order is the same in all three packages. A bigger package targets more orders, not cheaper ones.'],
     },

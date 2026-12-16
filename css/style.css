@@ -32,6 +32,10 @@ h2{font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-.025em}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
 header svg,footer svg{display:block;width:148px;height:auto;color:var(--ink)}
 .right{display:flex;align-items:center;gap:14px}
+#nav{display:flex;gap:22px;font-size:15px;font-weight:500}
+#nav a{padding:8px 0;color:var(--soft);text-decoration:none;white-space:nowrap}
+#nav a:hover{color:var(--ink)}
+#nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
 .lang{display:flex}
 .lang button{background:none;border:0;padding:8px;color:var(--soft);font-size:14px;font-weight:500}
 .lang button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
@@ -61,6 +65,7 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;letter-spacing:-.035em}
 .tip p+p{margin-top:8px;color:var(--soft);font-size:14px}
 
 .result{background:var(--page);border-radius:24px;padding:24px}
+#sizes{margin-bottom:16px;flex-wrap:nowrap}
 .offer{font-size:14px;margin-bottom:12px}
 .offer b{font-weight:500;color:var(--ink)}
 .nw{white-space:nowrap}
@@ -161,6 +166,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 footer a{text-underline-offset:3px}
 
 @media (max-width:940px){
+  header{flex-wrap:wrap;row-gap:8px}
+  #nav{order:3;width:100%;justify-content:center}
   .calc{grid-template-columns:minmax(0,1fr)}
   .ask{padding:18px 12px 24px}
   .tile,.tile.half{grid-column:span 3}
@@ -171,6 +178,7 @@ footer a{text-underline-offset:3px}
 @media (max-width:620px){
   .wrap{padding:0 16px}
   header svg{width:126px}
+  #nav{justify-content:space-between;gap:8px;font-size:14px}
   .right{gap:8px}
   .intro{padding:24px 0 24px}
   .intro .lead{font-size:16px}
@@ -182,6 +190,7 @@ footer a{text-underline-offset:3px}
   .targets th,.targets td{padding:10px 4px}
   .targets th:nth-child(2),.targets th:nth-child(3),.targets td:nth-child(2),.targets td:nth-child(3){display:none}
   .targets small{display:block}
+  #sizes button{flex:1;padding-left:0;padding-right:0}
   .ticks{font-size:13px}
   .ticks span:nth-child(2){transform:translateX(-58%)}
   .ticks span:nth-child(3){transform:translateX(-40%)}

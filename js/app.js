@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const set=(id,t)=>{$(id).textContent=t};
 const num=el=>{const s=el.value.replace(/rm|,|\s/gi,'');return /^\d*\.?\d+$|^\d+\.$/.test(s)?cents(parseFloat(s)):NaN};
-const PACK=PACKAGES.includes(BUDGET);   // true on a package page, false on the home page
+const PACK='package' in document.documentElement.dataset;   // true on a package page, false on the home page
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'bm', id='tudung', pick='target';
 
 function choose(next){
@@ -53,11 +53,23 @@ function evidence(t,o,name){
   set('ref',own?own[lang].ref:t.refNone(name)); set('ref-a',t.refA);
 }
 
-// The sections only a package page has: its targets, who it suits, and the other packages
-function packagePage(t,o,name,price,cost,r){
+// A page of this site, keeping the language and product. 0 is the home page.
+const page=v=>`${v?`rm${v}.html`:'./'}${lang==='en'?'?lang=en':''}#${id}`;
+
+// The three packages side by side, for the chosen product
+function packs(t,o,name,p,c){
+  set('cp-h',t.cpH); set('cp-s',t.cpS(name,rm(p)));
+  $('packs').innerHTML=PACKAGES.map(v=>{
+    const q=quote(o,p,c,v), net=q.net(q.target), here=PACK&&v===BUDGET;
+    return `<article class="tile${here?' mine':''}"><p class="tag"><span>${rm(v)}</span><em>${here?t.here:''}</em></p><p class="fig">${q.target} ${t.orders}</p><p>${t.sales(rm(cents(q.target*p)))}</p><p>${(net<0?t.loss:t.net)(rm(Math.abs(net)))}</p><p class="limit">${t.who[v]}</p>${here?'':`<p class="src"><a href="${page(v)}">${t.go(rm(v))}</a></p>`}</article>`;
+  }).join('');
+}
+
+// The sections only a package page has: its targets and who it suits
+function packagePage(t,name,target,c){
   const all=Object.entries(OFFERS).map(([k,x])=>{const n=Math.floor(BUDGET/x.per); return {k,x,n,sales:n*x.price}});
   const least=f=>Math.min(...all.map(f)), most=f=>Math.max(...all.map(f)), b=rm(BUDGET);
-  set('h1',t.h1(b,least(a=>a.n),most(a=>a.n))); set('sub',t.sub[BUDGET]);
+  set('h1',t.h1(b,least(a=>a.n),most(a=>a.n))); set('sub',t.who[BUDGET]+' '+t.run);
   set('tg-h',t.tgH(b)); set('tg-s',t.tgS(rm(least(a=>a.sales)),rm(most(a=>a.sales)))); set('tg-n',t.tgN);
   $('tg-head').innerHTML=t.cols.map(c=>`<th scope="col">${c}</th>`).join('');
   $('tg-body').innerHTML=GROUPS.flatMap(g=>g.items).map(k=>{
@@ -65,22 +77,15 @@ function packagePage(t,o,name,price,cost,r){
     return `<tr${k===id?' class="on"':''}><th scope="row"><a href="#kira" data-id="${k}">${x[lang]}</a><small>${t.small(rm(x.price),rm(x.per))}</small></th><td>${rm(x.price)}</td><td>${rm(x.per)}</td><td>${n}</td><td>${rm(sales)}</td></tr>`;
   }).join('');
 
-  // without usable inputs, fall back to this product's example numbers
-  const ok=r.state!=='empty'&&r.state!=='unknown', p=ok?price:o.price, c=ok?cost:o.cost;
   set('fit-h',t.fitH[BUDGET]);
-  $('fit').innerHTML=t.fit[BUDGET](name,r.target,t.money(name,r.target,rm(cents(r.target*c)))).map(([h,d])=>`<div><h3>${h}</h3><p>${d}</p></div>`).join('');
-
-  set('cp-h',t.cpH); set('cp-s',t.cpS(name,rm(p)));
-  $('packs').innerHTML=PACKAGES.map(v=>{
-    const q=quote(o,p,c,v), net=q.net(q.target), here=v===BUDGET;
-    return `<article class="tile${here?' mine':''}"><p class="tag"><span>${rm(v)}</span><em>${here?t.here:''}</em></p><p class="fig">${q.target} ${t.orders}</p><p>${t.sales(rm(cents(q.target*p)))}</p><p>${(net<0?t.loss:t.net)(rm(Math.abs(net)))}</p>${here?'':`<p class="src"><a href="rm${v}.html${lang==='en'?'?lang=en':''}#${id}">${t.go(rm(v))}</a></p>`}</article>`;
-  }).join('');
+  $('fit').innerHTML=t.fit[BUDGET](name,target,t.money(name,target,rm(cents(target*c)))).map(([h,d])=>`<div><h3>${h}</h3><p>${d}</p></div>`).join('');
 }
 
 function render(){
   const t=COPY[lang], o=OFFERS[id], name=o[lang], price=num($('price')), cost=num($('cost')), r=quote(o,price,cost);
   document.documentElement.lang=lang==='bm'?'ms':'en';
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  set('nav-all',t.pack.all); document.querySelectorAll('#nav a[href]').forEach(a=>{a.href=page(+a.dataset.page)});
   set('contact',t.contact); set('q-sell',t.sell); if(!PACK){set('h1',t.h1); set('sub',t.sub)}
   set('l-price',t.price); set('s-price',t.priceS); set('l-cost',t.cost); set('s-cost',t.costS);
   set('tip-t',t.tip(name)); set('tip',o.tip[lang]);
@@ -89,6 +94,11 @@ function render(){
   const g=GROUPS.findIndex(x=>x.items.includes(id));
   chips($('groups'),GROUPS.map((x,i)=>({label:x[lang],on:i===g,value:i})),i=>{if(i!==g)choose(GROUPS[i].items[0])});
   chips($('products'),GROUPS[g].items.map(k=>({label:OFFERS[k][lang],on:k===id,value:k})),choose);
+
+  if(!PACK){
+    $('sizes').setAttribute('aria-label',t.pack.sizes);
+    chips($('sizes'),PACKAGES.map(v=>({label:rm(v),on:v===BUDGET,value:v})),v=>{BUDGET=v; render()});
+  }
 
   // verdict and advice
   const up=o.up&&OFFERS[o.up];
@@ -134,16 +144,19 @@ function render(){
   }
 
   const sure=r.state==='good'||r.state==='tight';
-  set('cta',!sure?t.ctaAsk:PACK?t.pack.cta(rm(BUDGET)):t.ctaGood); set('cta2',t.cta2); set('est',t.est); set('est-a',t.estA);
-  $('cta').href=$('cta2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent((PACK?(...a)=>t.pack.wa(rm(BUDGET),...a):t.wa)(name,price>0?rm(price):rm(o.price),rm(o.per),sure?r.target:0))}`;
+  set('cta',sure?t.pack.cta(rm(BUDGET)):t.ctaAsk); set('cta2',t.cta2); set('est',t.est); set('est-a',t.estA);
+  $('cta').href=$('cta2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t.pack.wa(rm(BUDGET),name,price>0?rm(price):rm(o.price),rm(o.per),sure?r.target:0))}`;
 
   evidence(t,o,name);
-  if(PACK) packagePage(t.pack,o,name.toLowerCase(),price,cost,r);
+  // without usable inputs, fall back to this product's example numbers
+  const p=show?price:o.price, c=show?cost:o.cost;
+  packs(t.pack,o,name.toLowerCase(),p,c);
+  if(PACK) packagePage(t.pack,name.toLowerCase(),r.target,c);
   set('tm-h',t.tmH); set('tm-s',t.tmS);
   $('team').innerHTML=t.team.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
   set('faq-h',t.faqH);
   const qa=t.faq(name.toLowerCase(),rm(o.per),r.target), box=$('faq');
-  if(PACK) qa.splice(5,0,t.pack.faq);
+  qa.splice(5,0,t.pack.faq);
   if(!box.children.length) box.innerHTML=qa.map((_,i)=>`<details${i===1?' open':''}><summary></summary></details>`).join('');
   qa.forEach(([q,...p],i)=>{
     const d=box.children[i]; d.firstChild.textContent=q;
